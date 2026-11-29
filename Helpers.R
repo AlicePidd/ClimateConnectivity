@@ -47,7 +47,7 @@ disk <- "/Volumes/AliceShield/conn_data"
     shps_fol <- make_folder(disk, "", "shapefiles")
     helper_fol <- make_folder(disk, "VoCCtracers", "_helpers")
     mask_fol <- make_folder(disk, "", "masks")
-
+    fns_fol <- make_folder(disk, "", "_terra_vocc")
     
   ## Shapefiles --------------------
     
@@ -73,6 +73,11 @@ disk <- "/Volumes/AliceShield/conn_data"
     network_mpas <- readRDS(paste0(helper_fol, "/MPA_ID_by_network.RDS"))
   
   
+  ## Source VoCC functions (terra versions) --------------------
+  
+    fns <- dir(fns_fol, full.names = TRUE)
+    walk(fns, \(f) source(f, local = globalenv()))
+    
   
   
 # Lists ------------------------------------------------------------------------
@@ -80,6 +85,17 @@ disk <- "/Volumes/AliceShield/conn_data"
   ssp_list <- c("ssp126", "ssp245", "ssp370", "ssp585")
   term_list <- c("recent", "near", "mid", "intermediate", "long")
 
+  
+  # Labels named by term_list (recent, near, mid, intermediate, long)
+  term_labels <- set_names(c("Recent past (1995–2014)",
+                             "Near-term (2021–2040)",
+                             "Mid-term (2041–2060)",
+                             "Intermediate-term (2061–2080)",
+                             "Long-term (2081–2100)"),
+                           term_list)
+  
+  ssp_labels <- c(ssp126 = "SSP1–2.6", ssp245 = "SSP2–4.5",
+                  ssp370 = "SSP3–7.0", ssp585 = "SSP5–8.5")
 
 
 
