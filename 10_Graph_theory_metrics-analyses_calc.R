@@ -59,7 +59,8 @@
     }
   
   ## Get top50 ------------
-    top50_betweenness <- get_top50_by_scenario(all_metrics, "betweenness_inverse_weighted")
+    # top50_betweenness <- get_top50_by_scenario(all_metrics, "betweenness_inverse_weighted") # old non-normalised (pre-thesis review)
+    top50_betweenness <- get_top50_by_scenario(all_metrics, "betweenness_inverse_weighted_norm") # new normalised after thesis review
     top50_total_strength <- get_top50_by_scenario(all_metrics, "total_strength")
 
   ## Bind together ------------
@@ -80,7 +81,7 @@
       head(gbr_metrics)
     
     ### Get top 50 for GBR ------------
-      top50_betweenness_gbr <- get_top50_by_scenario(gbr_metrics, "betweenness_inverse_weighted")
+      top50_betweenness_gbr <- get_top50_by_scenario(gbr_metrics, "betweenness_inverse_weighted_norm") # As above
       top50_total_strength_gbr <- get_top50_by_scenario(gbr_metrics, "total_strength")
 
     ### Bind together ------------
@@ -97,7 +98,7 @@
       head(coralsea_metrics)  
   
     ### Get top 50 for Coral Sea  ------------
-      top50_betweenness_cs <- get_top50_by_scenario(coralsea_metrics, "betweenness_inverse_weighted")
+      top50_betweenness_cs <- get_top50_by_scenario(coralsea_metrics, "betweenness_inverse_weighted_norm") # As above again
       top50_total_strength_cs <- get_top50_by_scenario(coralsea_metrics, "total_strength")
 
     ### Bind together ------------
@@ -114,7 +115,7 @@
       head(CSGBR_metrics)  
 
     ### Get top 50 for GBR and Coral Sea ------------
-      top50_betweenness_CSGBR <- get_top50_by_scenario(CSGBR_metrics, "betweenness_inverse_weighted")
+      top50_betweenness_CSGBR <- get_top50_by_scenario(CSGBR_metrics, "betweenness_inverse_weighted_norm") # As above again.
       top50_total_strength_CSGBR <- get_top50_by_scenario(CSGBR_metrics, "total_strength")
 
       
@@ -122,7 +123,7 @@
       all_top50_CSGBR <- bind_rows(top50_betweenness_CSGBR,
                                    top50_total_strength_CSGBR)
       all_top50_CSGBR
-      saveRDS(all_top50_coralsea, paste0(GT_top_fol, "/GT_all_metrics_top50_MPAs_by_scenario_GBRCoralSea.RDS"))
+      saveRDS(all_top50_CSGBR, paste0(GT_top_fol, "/GT_all_metrics_top50_MPAs_by_scenario_GBRCoralSea.RDS"))
       
       
       

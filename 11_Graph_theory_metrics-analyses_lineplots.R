@@ -13,8 +13,8 @@
 
 # Folders ----------------------------------------------------------------------
   
-  in_fol <- make_folder(source_disk, metric, "9_graph_theory_calc/top")
-  o_fol <- make_folder(source_disk, metric, "10_graph_theory_plot/lineplots")
+  in_fol <- make_folder(disk, metric, "9_graph_theory_calc/top")
+  o_fol <- make_folder(disk, metric, "10_graph_theory_plot/lineplots")
 
   
   
@@ -24,7 +24,7 @@
   all_top50 <- readRDS(paste0(in_fol, "/GT_all_metrics_top50_MPAs_by_scenario_ALLnetworks.RDS"))
   all_top50
   dat <- all_top50
-  metric_name <- "betweenness_inverse_weighted"
+  metric_name <- "betweenness_inverse_weighted_norm"
   metric_name <- "total_strength"
 
   # head(dat)
@@ -47,27 +47,22 @@
     sort()
   m
 
+
+  ## Top 5 per network ----
   all_top50 %>%
     filter(term != "recent-term") %>%
-    filter(
-      (metric_type == "betweenness_inverse_weighted" & value > quantile(., 0.75)) |
-        (metric_type == "total_strength" & value > quantile(., 0.75))
-      ) %>%
-    distinct(MPA_ID) %>%
-    pull(MPA_ID) %>%
-    as.numeric2() %>%
-    sort()
+    group_by(metric_type, ssp, MPA_ID) %>%
+    summarise(median_value = median(value, na.rm = TRUE), .groups = "drop") %>%
+    group_by(metric_type, ssp) %>%
+    slice_max(median_value, n = 5) %>%
+    ungroup() %>%
+    mutate(MPA_ID = as.numeric(MPA_ID)) %>%
+    left_join(mpa_shp %>% st_drop_geometry() %>% select(MPA_ID, NETNAME), by = "MPA_ID") %>%
+    distinct(metric_type, NETNAME, MPA_ID) %>%
+    arrange(metric_type, NETNAME, MPA_ID)
   
-    m <- c(5, 29, 31, 58, 81, 
-           # 109, 147, 
-           132, 137, 159, 164, 190, 191, 195, 213, 215, 216, 231, 240, 267, 
-           # 241, 
-           330, 354, 
-           # 364, 
-           388, 415, 467, 473, 474 
-           # 418, 471
-           )
-
+  
+  ## Top 10 largest MPAs by size -----
   mpa_subset <- mpa_shp %>%
     filter(MPA_ID %in% m) %>% # Get the corresponding data for the select MPA_IDs in m
     mutate(recalc_AREA_KM2 = round(recalc_AREA_KM2, 2)) %>%
@@ -122,11 +117,11 @@
       # All individual MPA trajectories (thin grey lines)
       geom_line(data = plot_data,
                 aes(x = term, y = value, group = MPA_ID),
-                alpha = 0.2, color = "grey50", size = 0.3) +
+                alpha = 0.2, color = "grey50", linewidth = 0.3) +
       # Top 5 MPAs (bolded)
       geom_line(data = top_5_data,
                 aes(x = term, y = value, group = MPA_ID),
-                linewidth = 0.5, alpha = 0.8) +s
+                linewidth = 0.5, alpha = 0.8) +
       # Top 5 labels as points
       geom_point(data = label_data,
                  aes(x = term, y = value),
@@ -181,7 +176,7 @@
   }
   
   # Create plots for each metric
-  p1 <- plot_metric_trends(all_top50, "betweenness_inverse_weighted")
+  p1 <- plot_metric_trends(all_top50, "betweenness_inverse_weighted_norm")
   p1
   p2 <- plot_metric_trends(all_top50, "total_strength")
   p2

@@ -30,10 +30,14 @@
     term <- basename(f) %>%
       str_split_i(., "_", 6) %>% 
       str_remove(., ".RDS")
-    p <- readRDS(f) %>%
+    p_all <- readRDS(f) %>%
       filter(!is.na(from), !is.na(to))
+    p <- p_all %>%
+      filter(from != to) # Remove within-MPA retention (self-loops) - after E2's comments
     
-    g <- graph_from_data_frame(p, directed = TRUE)
+    verts <- data.frame(name = sort(unique(c(p_all$from, p_all$to))))  # Keep all MPAs as nodes
+    g <- graph_from_data_frame(p, directed = TRUE, vertices = verts)
+    # g <- graph_from_data_frame(p, directed = TRUE) # OLD before thesis revisions
     
     # Create adjacency matrix
       adj_matrix <- as_adjacency_matrix(g, 
@@ -118,3 +122,4 @@
   list
   saveRDS(list, paste0(GT_network_fol, "/GT_network_metrics_all.RDS"))
     
+  
