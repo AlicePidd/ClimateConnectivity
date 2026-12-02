@@ -127,4 +127,18 @@
       
       
       
+      
+    # Lookup table for corresponding networks for top MPAs plotted.
+      
+      net_lookup <- stack(network_mpas) %>%
+        rename(MPA_ID = values, network = ind)
+      
+      betw_ids <- c(29, 53, 57, 122, 267, 473)
+      ts_ids   <- c(29, 308, 328, 330, 336, 339, 342, 362, 364)
+      
+      net_lookup %>%
+        filter(MPA_ID %in% c(betw_ids, ts_ids)) %>%
+        mutate(betweenness    = MPA_ID %in% betw_ids,
+               total_strength = MPA_ID %in% ts_ids) %>%
+        arrange(network, MPA_ID)
   

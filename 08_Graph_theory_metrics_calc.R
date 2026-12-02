@@ -123,3 +123,50 @@
   saveRDS(list, paste0(GT_network_fol, "/GT_network_metrics_all.RDS"))
     
   
+  
+# Summaries for text results
+  node_fol <- GT_node_fol
+  all_nodes <- map_dfr(dir(node_fol, full.names = TRUE), ~ readRDS(.x) %>%
+                         mutate(ssp  = str_split_i(basename(.x), "_", 4),
+                                term = str_split_i(basename(.x), "_", 5))) %>%
+    filter(term != "recent-term",
+           term == "mid-term") 
+  
+  ## MPA 29 range across all scenarios and periods
+  all_nodes %>% filter(MPA_ID == "29") %>%
+    summarise(min = min(betweenness_inverse_weighted_norm), max = max(betweenness_inverse_weighted_norm))
+  
+  # MPAs quoted in 3.3.2 and 3.3.3, by scenario
+  all_nodes %>% filter(MPA_ID %in% c("473", "267", "418", "410", "241", "266", "11")) %>%
+    group_by(MPA_ID, ssp) %>%
+    summarise(min = min(betweenness_inverse_weighted_norm),
+              max = max(betweenness_inverse_weighted_norm), .groups = "drop") %>%
+    print(n = 50)
+  
+  
+  ## For mid-term specifically
+  all_nodes %>% filter(term == "mid-term") %>%
+    mutate(MPA_ID = as.numeric(MPA_ID)) %>%
+    left_join(mpa_shp %>% st_drop_geometry() %>% select(MPA_ID, recalc_AREA_KM2), by = "MPA_ID") %>%
+    group_by(ssp) %>%
+    summarise(rho_strength = cor(total_strength, recalc_AREA_KM2, method = "spearman"),
+              rho_betw     = cor(betweenness_inverse_weighted_norm, recalc_AREA_KM2, method = "spearman"))
+  
+  
+  ## Spearmans correlation stats for results
+  rt <- readRDS(paste0(make_folder(disk, metric, "7_restime_esm"),
+                       "/med_restime_MPA-ID_per_ssp-term-combo.RDS")) %>%
+    ungroup() %>%
+    transmute(MPA_ID, ssp = as.character(ssp), term = as.character(term), med_restime)
+  
+  all_nodes %>%
+    mutate(MPA_ID = as.numeric(MPA_ID)) %>%
+    left_join(mpa_shp %>% st_drop_geometry() %>% select(MPA_ID, recalc_AREA_KM2), by = "MPA_ID") %>%
+    left_join(rt, by = c("MPA_ID", "ssp", "term")) %>%
+    group_by(ssp, term) %>%
+    summarise(rho_restime  = cor(med_restime, recalc_AREA_KM2, method = "spearman", use = "complete.obs"),
+              rho_strength = cor(total_strength, recalc_AREA_KM2, method = "spearman"),
+              rho_betw     = cor(betweenness_inverse_weighted_norm, recalc_AREA_KM2, method = "spearman"),
+              .groups = "drop") %>%
+    summarise(across(starts_with("rho"), list(min = min, max = max)))
+  
