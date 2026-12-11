@@ -164,9 +164,9 @@
     left_join(mpa_shp %>% st_drop_geometry() %>% select(MPA_ID, recalc_AREA_KM2), by = "MPA_ID") %>%
     left_join(rt, by = c("MPA_ID", "ssp", "term")) %>%
     group_by(ssp, term) %>%
-    summarise(rho_restime  = cor(med_restime, recalc_AREA_KM2, method = "spearman", use = "complete.obs"),
+    summarise(rho_restime = cor(med_restime, recalc_AREA_KM2, method = "spearman", use = "complete.obs"),
               rho_strength = cor(total_strength, recalc_AREA_KM2, method = "spearman"),
-              rho_betw     = cor(betweenness_inverse_weighted_norm, recalc_AREA_KM2, method = "spearman"),
+              rho_betw = cor(betweenness_inverse_weighted_norm, recalc_AREA_KM2, method = "spearman"),
               .groups = "drop") %>%
     summarise(across(starts_with("rho"), list(min = min, max = max)))
   

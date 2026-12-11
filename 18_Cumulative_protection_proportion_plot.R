@@ -63,6 +63,20 @@
     
     
     
+# Summary stats for results section --------------------------------------------
+    
+  med_all_prop %>%
+    group_by(ssp, term_label) %>%
+    summarise(
+      median = median(med_prop),
+      mean = mean(med_prop),
+      prop_zero = mean(med_prop == 0),
+      prop_entering_MPA = 1 - prop_zero,
+      .groups = "drop"
+    )
+    
+    
+    
 # Plot spatially ---------------------------------------------------------------
 
   plot_prop <- function(ssp_val) {
@@ -224,3 +238,5 @@
       ggsave(paste0(plot_fol, "/ggridges_of_cumulative_proportion_of_protection_for_all-trajs_allSSPs.pdf"), height = 12, width = 6)
       
 
+      
+      
